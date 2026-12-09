@@ -13,6 +13,10 @@ plugin.tx_products_index {
     orderpid = 28
   }
 }
+plugin.tx_products_ailist < plugin.tx_products_index
+plugin.tx_products_ailist.settings.detailPid = 3
+plugin.tx_products_ailist.settings.consultingPid = 3
+
 plugin.tx_insights_import < plugin.tx_products_index
 plugin.tx_insights_view < plugin.tx_products_index
 plugin.tx_insights_tease < plugin.tx_products_index

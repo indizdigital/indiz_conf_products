@@ -123,6 +123,126 @@ class ProductController extends ActionController
         return $this->htmlResponse();
     }
 
+    /**
+     * Lists all AI products (rendertype "ai") as a price table.
+     * Filtering, sorting and the list/grid switch happen client-side in the template.
+     */
+    public function aiListAction(): \Psr\Http\Message\ResponseInterface
+    {
+        $products = $this->productRepository->findBy(
+            ['rendertype' => 'ai'],
+            ['name' => \TYPO3\CMS\Extbase\Persistence\QueryInterface::ORDER_ASCENDING]
+        );
+
+        // Only offer categories (main tabs) and capabilities (sub filters) used by at least one AI product
+        $categories = [];
+        $used = [];
+        foreach ($products as $product) {
+            foreach ($product->getCategories() as $category) {
+                $categories[$category->getUid()] = $category;
+            }
+            foreach ($product->getCapabilitiesList() as $code) {
+                $used[$code] = true;
+            }
+        }
+        // Fixed display order, same as the TCA items
+        $capabilities = array_values(array_filter(
+            ['R', 'V', 'M', 'A', 'STT', 'NRT'],
+            fn(string $code) => isset($used[$code])
+        ));
+
+        // Result of a submitted "Beratung und Test" form (see aiOrderAction)
+        $formSent = $this->request->hasArgument('sent');
+        $formError = $this->request->hasArgument('error');
+
+        $this->view->assignMultiple([
+            'products' => $products,
+            'productscount' => $products->count(),
+            'categories' => array_values($categories),
+            'capabilities' => $capabilities,
+            'aiForm' => [
+                'anreden' => self::AI_FORM_ANREDEN,
+                'themen' => self::AI_FORM_THEMEN,
+                'formen' => self::AI_FORM_FORMEN,
+                'zeiten' => array_combine(self::AI_FORM_ZEITEN, array_map(fn($z) => $z . ' Uhr', self::AI_FORM_ZEITEN)),
+                'sent' => $formSent,
+                'error' => $formError,
+                'open' => $formSent || $formError,
+            ],
+        ]);
+
+        return $this->htmlResponse();
+    }
+
+    private const AI_FORM_ANREDEN = ['Frau', 'Herr', 'Keine Angabe'];
+    private const AI_FORM_THEMEN = ['Cloud', 'KI', 'Managed Services', 'Entwicklung', 'Datenbanken', 'Security', 'Zusammenarbeit', 'Onboarding und Umzug', 'Partner Programm', 'Noch offen'];
+    private const AI_FORM_FORMEN = ['Bei uns in Bern', 'Bei Ihnen', 'Video', 'Rückruf'];
+    private const AI_FORM_ZEITEN = ['08.00', '08.30', '09.00', '09.30', '10.00', '10.30', '11.00', '11.30', '13.30', '14.00', '14.30', '15.00', '15.30', '16.00', '16.30'];
+
+    /**
+     * "Beratung und Test" form on the AI list: sends the request by mail (template Email/AiOrder)
+     * and redirects back to the list, which then shows the thank-you message.
+     */
+    public function aiOrderAction(): \Psr\Http\Message\ResponseInterface
+    {
+        $args = $this->request->getArguments();
+        $text = fn(string $key): string => trim(strip_tags((string)($args[$key] ?? '')));
+        $back = function (string $state): \Psr\Http\Message\ResponseInterface {
+            $uri = $this->uriBuilder->reset()->setSection('kontaktformular')->uriFor('aiList', [$state => 1]);
+            return $this->redirectToUri($uri);
+        };
+
+        // Honeypot: humans never see or fill this field
+        if ($text('website') !== '') {
+            return $back('sent');
+        }
+
+        $themen = array_values(array_intersect(self::AI_FORM_THEMEN, (array)($args['thema'] ?? [])));
+        $form = in_array($text('gespraech'), self::AI_FORM_FORMEN, true) ? $text('gespraech') : '';
+        $zeit = in_array($text('zeit'), self::AI_FORM_ZEITEN, true) ? $text('zeit') : '';
+        $datum = '';
+        $date = \DateTime::createFromFormat('!Y-m-d', $text('datum'));
+        if ($date && $date > new \DateTime('today') && (int)$date->format('N') <= 5) {
+            $datum = $date->format('d.m.Y');
+        }
+
+        $data = [
+            'anrede' => in_array($text('anrede'), self::AI_FORM_ANREDEN, true) ? $text('anrede') : '',
+            'vorname' => $text('vorname'),
+            'nachname' => $text('nachname'),
+            'firma' => $text('firma'),
+            'email' => $text('email'),
+            'telefon' => $text('telefon'),
+            'modell' => $text('modell'),
+            'themen' => implode(', ', $themen),
+            'gespraech' => $form,
+            'termin' => trim($datum . ($zeit ? ', ' . $zeit . ' Uhr' : '')),
+            'anliegen' => $text('anliegen'),
+            'newsletter' => !empty($args['newsletter']),
+        ];
+
+        $valid = $data['vorname'] !== ''
+            && $data['nachname'] !== ''
+            && GeneralUtility::validEmail($data['email'])
+            && $themen !== []
+            && !empty($args['datenschutz'])
+            && ($form !== 'Rückruf' || $data['telefon'] !== '');
+        if (!$valid) {
+            return $back('error');
+        }
+
+        $receiver = "info@stepping-stone.ch";
+        if ($_SERVER["HTTP_HOST"] == "wwwtest.stepping-stone.ch" && $data['email'] == "tech@indiz.digital") {
+            $receiver = "kontakt@indiz.digital";
+        }
+        $subject = 'Anfrage Beratung und Test' . ($data['modell'] !== '' ? ': ' . $data['modell'] : '');
+
+        // The customer gets a copy (cc), like in orderAction
+        $this->mailer->send($receiver, $data['email'], '', $subject, 'AiOrder', ['request' => $data]);
+
+        return $back('sent');
+    }
+
     public function setCategoryMeta($cat){
         $c_category = $this->categoryRepository->findByUid($cat);
 

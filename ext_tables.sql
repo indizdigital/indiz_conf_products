@@ -13,6 +13,13 @@ CREATE TABLE tx_products_domain_model_product (
     altcontent varchar(255),
     accordeon varchar(255),
     ai_content varchar(255),
+    context varchar(255) DEFAULT '' NOT NULL,
+    input varchar(255) DEFAULT '' NOT NULL,
+    cache varchar(255) DEFAULT '' NOT NULL,
+    output varchar(255) DEFAULT '' NOT NULL,
+    provider varchar(255) DEFAULT '' NOT NULL,
+    badge varchar(32) DEFAULT '' NOT NULL,
+    capabilities varchar(255) DEFAULT '' NOT NULL,
     faq varchar(255),
     feuser int
 );

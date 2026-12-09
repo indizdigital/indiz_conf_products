@@ -23,7 +23,7 @@ return [
         ],
     ],
     'types' => [
-        '1' => ['showitem' => '--palette--;;titleline,--palette--;;subtit,--palette--;;render,shortdescription,description,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.filter,categories,tags,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.consultant,accordeon,feuser,contactlabel,contactlink,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.carousel,altcontent,reference_products,screenshots,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.packages,--palette--;;packagetitleline,packages,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.aicontent,ai_content,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.faq,faq,  --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access, hidden, starttime, endtime'],
+        '1' => ['showitem' => '--palette--;;titleline,--palette--;;subtit,--palette--;;render,shortdescription,description,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.filter,categories,tags,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.consultant,accordeon,feuser,contactlabel,contactlink,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.carousel,altcontent,reference_products,screenshots,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.packages,--palette--;;packagetitleline,packages,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.aicontent,provider,badge,capabilities,context,input,cache,output,ai_content,--div--;LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.faq,faq,  --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access, hidden, starttime, endtime'],
     ],
     'palettes' => [
         'render' => ['showitem' => 'rendertype,sys_language_uid,slug'],
@@ -172,6 +172,78 @@ return [
             'config' => [
                 'type' => 'inline',
                 'foreign_table' => 'tt_content',
+            ]
+        ],
+        'context' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.context',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'input',
+            ]
+        ],
+        'input' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.input',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'input',
+            ]
+        ],
+        'cache' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.cache',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'input',
+            ]
+        ],
+        'output' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.output',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'input',
+            ]
+        ],
+        'provider' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.provider',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'input',
+                'size' => 30,
+                'max' => 255,
+                'eval' => 'trim',
+            ]
+        ],
+        'badge' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => '', 'value' => ''],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.new', 'value' => 'new'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.beta', 'value' => 'beta'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.recommended', 'value' => 'recommended'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.trial', 'value' => 'trial'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.deprecated', 'value' => 'deprecated'],
+                ],
+                'default' => '',
+            ]
+        ],
+        'capabilities' => [
+            'label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities',
+            'displayCond' => 'FIELD:rendertype:=:ai',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectCheckBox',
+                'items' => [
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.R', 'value' => 'R'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.V', 'value' => 'V'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.M', 'value' => 'M'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.A', 'value' => 'A'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.STT', 'value' => 'STT'],
+                    ['label' => 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.NRT', 'value' => 'NRT'],
+                ],
+                'default' => '',
             ]
         ],
         'categories' => [

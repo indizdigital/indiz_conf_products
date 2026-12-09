@@ -330,6 +330,24 @@
 			<trans-unit id="tx_products_domain_model_tag.name">
 				<source>Name</source>
 			</trans-unit>
+			<trans-unit id="tx_products_domain_model_product.context"><source>Context</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.input"><source>Input</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.cache"><source>Cache</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.output"><source>Output</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.provider"><source>Provider</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge"><source>Badge</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge.new"><source>Neu</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge.beta"><source>Beta</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge.recommended"><source>Empfohlen</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge.trial"><source>Testphase</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.badge.deprecated"><source>Auslaufend</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities"><source>Capabilities</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.R"><source>R – Reasoning</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.V"><source>V – Vision</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.M"><source>M – Multimodal</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.A"><source>A – Audio</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.STT"><source>STT – Speech to Text</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.NRT"><source>NRT – Non Realtime</source></trans-unit>
         </body>
     </file>
 </xliff>

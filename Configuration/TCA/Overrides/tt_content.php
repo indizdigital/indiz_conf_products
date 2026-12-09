@@ -28,6 +28,13 @@ ExtensionUtility::registerPlugin(
 
 
 ExtensionUtility::registerPlugin(
+  'Products',
+  'AiList',
+  'AiList'
+);
+
+
+ExtensionUtility::registerPlugin(
   'Insights',
   'Import',
   'Import Insights'

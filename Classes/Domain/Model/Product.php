@@ -19,6 +19,10 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      */
     protected $categories = null;
     /**
+     * @var ObjectStorage<Tag>
+     */
+    protected $tags = null;
+    /**
      * @var ObjectStorage<Content>
      */
     protected $accordeon = null;
@@ -26,6 +30,14 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * @var ObjectStorage<Content>
      */
     protected $aiContent = null;
+    protected string $context = '';
+    protected string $input = '';
+    protected string $cache = '';
+    protected string $output = '';
+    protected string $provider = '';
+    protected string $badge = '';
+    /** Comma separated capability codes: R, V, M, A, STT, NRT */
+    protected string $capabilities = '';
     protected string $shortdescription = '';
     protected string $description = '';
     
@@ -81,6 +93,7 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
         $this->altcontent = new ObjectStorage();
         $this->feuser = new ObjectStorage();
         $this->categories = new ObjectStorage();
+        $this->tags = new ObjectStorage();
         $this->accordeon = new ObjectStorage();
         $this->aiContent = new ObjectStorage();
         $this->faq = new ObjectStorage();
@@ -194,6 +207,84 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     }
     
 
+    public function getContext(): string
+    {
+        return $this->context;
+    }
+
+    public function setContext(string $context): void
+    {
+        $this->context = $context;
+    }
+
+    public function getInput(): string
+    {
+        return $this->input;
+    }
+
+    public function setInput(string $input): void
+    {
+        $this->input = $input;
+    }
+
+    public function getCache(): string
+    {
+        return $this->cache;
+    }
+
+    public function setCache(string $cache): void
+    {
+        $this->cache = $cache;
+    }
+
+    public function getOutput(): string
+    {
+        return $this->output;
+    }
+
+    public function setOutput(string $output): void
+    {
+        $this->output = $output;
+    }
+
+    public function getProvider(): string
+    {
+        return $this->provider;
+    }
+
+    public function setProvider(string $provider): void
+    {
+        $this->provider = $provider;
+    }
+
+    public function getBadge(): string
+    {
+        return $this->badge;
+    }
+
+    public function setBadge(string $badge): void
+    {
+        $this->badge = $badge;
+    }
+
+    public function getCapabilities(): string
+    {
+        return $this->capabilities;
+    }
+
+    public function setCapabilities(string $capabilities): void
+    {
+        $this->capabilities = $capabilities;
+    }
+
+    /**
+     * Capability codes as array, e.g. ['R', 'V'] (for Fluid: {product.capabilitiesList})
+     */
+    public function getCapabilitiesList(): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', $this->capabilities))));
+    }
+
     public function getScreenshots(): ?ObjectStorage
     {
         return $this->screenshots;
@@ -279,8 +370,18 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
 
     public function setCategories($category):  void
     {
-        $this->category = $cateory;
+        $this->category = $category;
     } 
+
+    public function getTags(): ObjectStorage
+    {
+        return $this->tags;
+    }
+
+    public function setTags(ObjectStorage $tags): void
+    {
+        $this->tags = $tags;
+    }
 
     public function getReferenceProducts(): ?ObjectStorage
     {

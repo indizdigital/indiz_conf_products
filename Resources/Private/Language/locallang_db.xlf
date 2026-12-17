@@ -341,13 +341,14 @@
 			<trans-unit id="tx_products_domain_model_product.badge.recommended"><source>Empfohlen</source></trans-unit>
 			<trans-unit id="tx_products_domain_model_product.badge.trial"><source>Testphase</source></trans-unit>
 			<trans-unit id="tx_products_domain_model_product.badge.deprecated"><source>Auslaufend</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities"><source>Capabilities</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.R"><source>R – Reasoning</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.V"><source>V – Vision</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.M"><source>M – Multimodal</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.A"><source>A – Audio</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.STT"><source>STT – Speech to Text</source></trans-unit>
-			<trans-unit id="tx_products_domain_model_product.capabilities.NRT"><source>NRT – Non Realtime</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities"><source>Modellart</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.llm"><source>LLM</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.image"><source>Image</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.audio"><source>Audio</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.embedding"><source>Embedding</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.reranking"><source>Reranking</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.decision"><source>Decision</source></trans-unit>
+			<trans-unit id="tx_products_domain_model_product.capabilities.plattform"><source>Plattform</source></trans-unit>
         </body>
     </file>
 </xliff>

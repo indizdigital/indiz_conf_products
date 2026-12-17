@@ -36,15 +36,14 @@
         var empty = root.querySelector('[data-empty]');
         var search = root.querySelector('[data-search]');
         var azLabel = root.querySelector('[data-sort-az-label]');
-        var categoryButtons = toArray(root.querySelectorAll('[data-filter-category]'));
         var capabilityButtons = toArray(root.querySelectorAll('[data-filter-capability]'));
         var viewButtons = toArray(root.querySelectorAll('[data-view-switch]'));
         var sortButtons = toArray(root.querySelectorAll('[data-sort]'));
 
-        var firstCategory = categoryButtons[0] || null;
+        // Model type filter (capabilities field): the first pill is active on load and after a reset
+        var firstCapability = capabilityButtons[0] || null;
         var state = {
-            category: firstCategory ? firstCategory.getAttribute('data-filter-category') : '',
-            capability: '',
+            capability: firstCapability ? firstCapability.getAttribute('data-filter-capability') : '',
             query: '',
             sort: 'name',
             dir: 1
@@ -52,8 +51,7 @@
 
         function matches(el) {
             var haystack = (el.getAttribute('data-search') || '').toLowerCase();
-            return containsId(el.getAttribute('data-categories'), state.category)
-                && containsId(el.getAttribute('data-capabilities'), state.capability)
+            return containsId(el.getAttribute('data-capabilities'), state.capability)
                 && (!state.query || haystack.indexOf(state.query) !== -1);
         }
 
@@ -112,14 +110,6 @@
             if (details) details.hidden = !open;
         }
 
-        categoryButtons.forEach(function (button) {
-            button.addEventListener('click', function () {
-                press(categoryButtons, button);
-                state.category = button.getAttribute('data-filter-category');
-                filter();
-            });
-        });
-
         capabilityButtons.forEach(function (button) {
             button.addEventListener('click', function () {
                 press(capabilityButtons, button);
@@ -158,10 +148,8 @@
             reset.addEventListener('click', function () {
                 if (search) search.value = '';
                 state.query = '';
-                state.capability = '';
-                if (capabilityButtons.length) press(capabilityButtons, capabilityButtons[0]);
-                state.category = firstCategory ? firstCategory.getAttribute('data-filter-category') : '';
-                if (firstCategory) press(categoryButtons, firstCategory);
+                state.capability = firstCapability ? firstCapability.getAttribute('data-filter-capability') : '';
+                if (firstCapability) press(capabilityButtons, firstCapability);
                 filter();
             });
         }

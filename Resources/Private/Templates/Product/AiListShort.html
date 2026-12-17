@@ -1,0 +1,121 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Layout: section "Large Language Models" (#fokus) of "Startseite Desktop" in the stepping stone design canvas.
+    Short price preview of the AI models: the list fades out at the bottom and links to the full AI list.
+    Rows are native <details>, so no JavaScript is needed. Styling: Tailwind utilities only.
+    Settings: settings.listPid (page with the AiList plugin), settings.detailPid,
+              settings.category and settings.limit (see ProductController::aiListShortAction).
+</f:comment>
+<f:variable name="cols">grid items-center gap-2 grid-cols-[minmax(0,1fr)_64px_64px] min-[901px]:gap-4 min-[901px]:grid-cols-[minmax(0,1fr)_110px_120px_120px_120px_32px]</f:variable>
+<f:variable name="wrap">mx-auto box-border max-w-[1440px] px-[clamp(20px,5.5vw,80px)]</f:variable>
+<f:variable name="btn">inline-flex h-12 min-w-[200px] items-center justify-center gap-2.5 rounded-lg px-5 text-base font-bold no-underline transition-colors max-[767px]:w-full</f:variable>
+<f:variable name="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></f:variable>
+
+<section class="bg-white pt-12 font-[Inter,system-ui,sans-serif] text-[#001280] min-[768px]:pt-20" aria-labelledby="ai-short-title">
+
+    <div class="{wrap} pb-14 pt-2 text-center">
+        <span class="mx-auto flex size-[72px] items-center justify-center rounded-full bg-[#e3e6f6]" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </span>
+        <h2 id="ai-short-title" class="m-0 mt-4 text-[28px] font-extrabold leading-[34px] min-[901px]:text-[32px] min-[901px]:leading-10">{f:translate(key: 'ailistshort.title', default: 'Large Language Models')}</h2>
+        <p class="mx-auto mt-5 max-w-[760px] text-lg font-bold leading-6 [text-wrap:balance]">{f:translate(key: 'ailistshort.lead', default: 'Für Text, Analyse, Reasoning, Coding, Agenten und Dokumentenverarbeitung')}</p>
+    </div>
+
+    <div class="mx-auto box-border max-w-[1440px] bg-[#f2f3f9]">
+        <div class="{wrap} pt-12">
+            <p class="m-0 mb-3 text-lg font-extrabold leading-6 text-[#f9ae0e]">{f:translate(key: 'ailistshort.eyebrow', default: 'Modelle')}</p>
+            <div class="grid items-start gap-y-4 min-[901px]:grid-cols-12 min-[901px]:gap-x-6">
+                <h3 class="m-0 min-w-0 text-[30px] font-extrabold leading-9 min-[768px]:text-[40px] min-[768px]:leading-[46px] min-[901px]:col-span-6">{f:translate(key: 'ailistshort.headline', default: 'Offene KI Modelle auf eigenen GPUs. Ihre Daten bleiben Ihre Daten.')}</h3>
+                <p class="m-0 mt-1.5 min-w-0 text-lg font-bold leading-6 min-[901px]:col-span-6">{f:translate(key: 'ailistshort.text', default: 'Wählen Sie das KI Modell nach Ihren Anforderungen an Sprachqualität, Antwortzeit und Kosten. Abgerechnet wird nach Nutzung, transparent pro Million Tokens. So lassen sich auch interne Dokumente mit KI auswerten, ohne dass Daten an Dritte gehen.')}</p>
+            </div>
+        </div>
+
+        <div class="{wrap}">
+            <div class="group/fp relative mt-10" role="region" aria-label="{f:translate(key: 'ailistshort.region', default: 'Vorschau KI Modelle und Preise')}">
+                <div class="{cols} border-b-2 border-[#001280] pb-3 text-[15px] font-extrabold leading-[22px] min-[901px]:text-lg" aria-hidden="true">
+                    <span>{f:translate(key: 'ailist.model', default: 'Modell')}</span>
+                    <span class="justify-self-end text-right max-[900px]:hidden">{f:translate(key: 'ailist.context', default: 'Kontext')}</span>
+                    <span class="justify-self-end text-right">Input<f:render section="unit" /></span>
+                    <span class="justify-self-end text-right max-[900px]:hidden">Cache<f:render section="unit" /></span>
+                    <span class="justify-self-end text-right">Output<f:render section="unit" /></span>
+                    <span class="max-[900px]:hidden"></span>
+                </div>
+
+                <div class="relative [mask-image:linear-gradient(to_bottom,#000_40%,transparent_90%)] has-[[open]]:[mask-image:none]">
+                    <f:for each="{products}" as="product">
+                        <details class="group/row border-b border-[#dadceb]">
+                            <summary class="{cols} min-h-14 cursor-pointer list-none py-2 text-[15px] leading-6 transition-colors hover:bg-white/70 group-open/row:bg-white/70 min-[901px]:min-h-16 min-[901px]:py-0 min-[901px]:text-lg [&::-webkit-details-marker]:hidden">
+                                <span class="flex min-w-0 items-center gap-3.5">
+                                    <f:render section="avatar" arguments="{product: product}" />
+                                    <span class="min-w-0 text-[15px] font-extrabold leading-5 [overflow-wrap:anywhere] min-[901px]:truncate min-[901px]:text-xl min-[901px]:leading-[26px]"><f:render section="title" arguments="{product: product}" /></span>
+                                    <span class="max-[900px]:hidden"><f:render section="badge" arguments="{badge: product.badge}" /></span>
+                                </span>
+                                <span class="justify-self-end text-right tabular-nums max-[900px]:hidden">{product.context}</span>
+                                <span class="justify-self-end text-right tabular-nums max-[900px]:text-sm">{product.input}</span>
+                                <span class="justify-self-end text-right tabular-nums max-[900px]:hidden">{product.cache}</span>
+                                <span class="justify-self-end text-right font-extrabold tabular-nums max-[900px]:text-sm">{product.output}</span>
+                                <span class="flex justify-center transition-transform duration-300 group-open/row:rotate-180 max-[900px]:hidden" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                                </span>
+                            </summary>
+
+                            <div class="grid gap-4 bg-white/70 pb-4 pt-2 min-[901px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] min-[901px]:gap-8 min-[901px]:pb-5 min-[901px]:pl-[54px] min-[901px]:pr-12">
+                                <div class="min-w-0">
+                                    <f:if condition="{product.shortdescription}">
+                                        <p class="m-0 text-base leading-[1.55]">{product.shortdescription}</p>
+                                    </f:if>
+                                    <f:if condition="{product.capabilitiesList}">
+                                        <p class="m-0 mt-3 text-[15px] leading-normal">
+                                            <span class="text-[#4c59a6]">{f:translate(key: 'ailist.suitedFor', default: 'Geeignet für')}</span>
+                                            <strong class="font-bold"><f:for each="{product.capabilitiesList}" as="cap" iteration="ci"><f:render section="capabilityName" arguments="{cap: cap}" /><f:if condition="{ci.isLast}"><f:else>, </f:else></f:if></f:for></strong>
+                                        </p>
+                                    </f:if>
+                                </div>
+                                <f:if condition="{product.provider}">
+                                    <dl class="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-[18px] gap-y-1.5 text-sm leading-[1.4] min-[901px]:border-l min-[901px]:border-[#dadceb] min-[901px]:pl-7">
+                                        <dt class="text-[#4c59a6]">{f:translate(key: 'ailist.provider', default: 'Anbieter')}</dt>
+                                        <dd class="m-0 font-bold">{product.provider}</dd>
+                                    </dl>
+                                </f:if>
+                                <f:link.action action="show" pageUid="{settings.detailPid}" pluginName="Index" arguments="{product: product}" class="inline-flex items-center gap-2 justify-self-start text-base font-bold text-[#001280] no-underline hover:underline hover:underline-offset-4 min-[901px]:col-span-2">
+                                    {f:translate(key: 'ailist.productPage', default: 'Zur Produktseite')}<f:format.raw>{arrow}</f:format.raw>
+                                </f:link.action>
+                            </div>
+                        </details>
+                    </f:for>
+                </div>
+
+                <f:link.page pageUid="{settings.listPid}" class="relative -mt-6 flex items-center gap-2 py-3.5 text-[15px] font-bold text-[#001280] no-underline hover:underline hover:underline-offset-4 group-has-[[open]]/fp:mt-2 min-[901px]:-mt-14 min-[901px]:justify-center min-[901px]:text-[17px]">
+                    {f:translate(key: 'ailistshort.more', default: 'Alle Sprachmodelle sowie Bild, Audio und Plattformen ansehen')}<f:format.raw>{arrow}</f:format.raw>
+                </f:link.page>
+            </div>
+        </div>
+
+        <div class="{wrap} pb-12">
+            <div class="mt-7 flex flex-wrap items-center justify-end gap-x-4 gap-y-3 min-[768px]:mt-8">
+                <f:link.page pageUid="{settings.listPid}" class="{btn} bg-[#001280] text-white hover:bg-[#334199] hover:text-white">
+                    {f:translate(key: 'ailistshort.prices', default: 'Modelle und Preise')}<f:format.raw>{arrow}</f:format.raw>
+                </f:link.page>
+                <f:link.page pageUid="{settings.listPid}" section="kontaktformular" class="{btn} border-2 border-[#001280] bg-white text-[#001280] hover:bg-[#e6e7f2]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3M14 9l2 2"/></svg>
+                    {f:translate(key: 'ailistshort.api', default: 'API Zugang anfragen')}
+                </f:link.page>
+            </div>
+        </div>
+    </div>
+</section>
+
+<f:section name="unit"><small class="mt-1 block text-[11px] font-medium leading-4 text-[#4c59a6] min-[901px]:text-[13px]">CHF/MTok</small></f:section>
+
+<f:section name="title">{product.name}<f:if condition="{product.subname}">, {product.subname}</f:if></f:section>
+
+<f:section name="avatar"><span class="flex size-8 flex-none items-center justify-center overflow-hidden rounded-full bg-white text-sm min-[901px]:size-10"><f:if condition="{product.image}"><f:then><f:image image="{product.image}" width="80" alt="" class="h-full w-full object-contain" /></f:then><f:else><b class="font-extrabold"><f:format.case mode="upper">{product.name -> f:format.crop(maxCharacters: 1, append: '', respectWordBoundaries: 0)}</f:format.case></b></f:else></f:if></span></f:section>
+
+<f:section name="capabilityName"><f:spaceless><f:switch expression="{cap}"><f:case value="llm">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.llm', default: 'LLM')}</f:case><f:case value="image">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.image', default: 'Image')}</f:case><f:case value="audio">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.audio', default: 'Audio')}</f:case><f:case value="embedding">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.embedding', default: 'Embedding')}</f:case><f:case value="reranking">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.reranking', default: 'Reranking')}</f:case><f:case value="decision">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.decision', default: 'Decision')}</f:case><f:case value="plattform">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.plattform', default: 'Plattform')}</f:case><f:defaultCase>{cap}</f:defaultCase></f:switch></f:spaceless></f:section>
+
+<f:section name="badge"><f:switch expression="{badge}"><f:case value="new"><span class="inline-block flex-none rounded px-2 py-0.5 text-[13px] font-semibold bg-[#E3E6F6] text-[#0B1A82]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.new', default: 'Neu')}</span></f:case><f:case value="beta"><span class="inline-block flex-none rounded px-2 py-0.5 text-[13px] font-semibold bg-[#FDEBCF] text-[#7A4300]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.beta', default: 'Beta')}</span></f:case><f:case value="recommended"><span class="inline-block flex-none rounded px-2 py-0.5 text-[13px] font-semibold bg-[#DDF0E1] text-[#1F6B35]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.recommended', default: 'Empfohlen')}</span></f:case><f:case value="trial"><span class="inline-block flex-none rounded px-2 py-0.5 text-[13px] font-semibold bg-[#FDEBCF] text-[#7A4300]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.trial', default: 'Testphase')}</span></f:case><f:case value="deprecated"><span class="inline-block flex-none rounded px-2 py-0.5 text-[13px] font-semibold bg-[#FADCDC] text-[#A31F1F]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.deprecated', default: 'Auslaufend')}</span></f:case><f:defaultCase></f:defaultCase></f:switch></f:section>
+
+</html>

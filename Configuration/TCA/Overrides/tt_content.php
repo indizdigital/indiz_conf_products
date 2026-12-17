@@ -33,6 +33,12 @@ ExtensionUtility::registerPlugin(
   'AiList'
 );
 
+ExtensionUtility::registerPlugin(
+  'Products',
+  'AiListShort',
+  'AiListShort'
+);
+
 
 ExtensionUtility::registerPlugin(
   'Insights',

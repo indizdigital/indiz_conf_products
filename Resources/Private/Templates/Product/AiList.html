@@ -12,8 +12,7 @@
     data-view="table|grid" on the root (group/list).
 </f:comment>
 <f:variable name="cols">grid items-center gap-4 grid-cols-[minmax(0,1fr)_80px_80px_24px] min-[901px]:grid-cols-[minmax(0,1fr)_90px_110px_110px_110px_28px]</f:variable>
-<f:variable name="pill">flex h-11 flex-none items-center gap-2.5 rounded-full border px-[18px] text-base font-semibold transition-colors border-[#EEEFF8] bg-[#EEEFF8] text-[#0B1A82] hover:border-[#0B1A82] aria-pressed:border-[#0B1A82] aria-pressed:bg-[#0B1A82] aria-pressed:text-white</f:variable>
-<f:variable name="subpill">h-11 rounded-full border-2 border-[#0B1A82] bg-white px-[18px] text-base font-semibold text-[#0B1A82] transition-colors hover:bg-[#EEEFF8] aria-pressed:bg-[#0B1A82] aria-pressed:text-white</f:variable>
+<f:variable name="pill">flex h-[46px] flex-none cursor-pointer items-center gap-2.5 rounded-full border px-5 text-base font-semibold transition-colors border-[#EEEFF8] bg-[#EEEFF8] text-[#0B1A82] hover:border-[#0B1A82] aria-pressed:border-[#0B1A82] aria-pressed:bg-[#0B1A82] aria-pressed:text-white</f:variable>
 <f:variable name="tool">flex size-10 items-center justify-center rounded-full bg-[#eef0f8] text-[#001280] aria-pressed:bg-[#001280] aria-pressed:text-white</f:variable>
 <f:variable name="th">flex flex-col items-end text-right</f:variable>
 <f:variable name="sortBtn">cursor-pointer whitespace-nowrap font-extrabold text-[#001280] hover:underline hover:underline-offset-[3px]</f:variable>
@@ -27,24 +26,14 @@
         <input type="search" data-search class="min-w-0 flex-1 border-0 bg-transparent text-lg text-[#001280] outline-none placeholder:text-[#6a6f96]" placeholder="{f:translate(key: 'ailist.searchPlaceholder', default: 'Suchbegriff eingeben, zum Beispiel Qwen, OCR oder Audio')}" />
     </label>
 
-    <f:comment>Main filter: product categories (LLM, Image, Audio, ...). The first one is active by default.</f:comment>
-    <f:if condition="{categories}">
-        <div class="mb-1 mt-5 flex items-center gap-2.5 max-[700px]:-mr-4 max-[700px]:overflow-x-auto max-[700px]:pb-1 min-[701px]:flex-wrap" role="group" aria-label="{f:translate(key: 'ailist.filterType', default: 'Nach Modellart filtern')}">
-            <f:for each="{categories}" as="category" iteration="it">
-                <button type="button" class="{pill}" aria-pressed="{f:if(condition: it.isFirst, then: 'true', else: 'false')}" data-filter-category="{category.uid}">
-                    <f:render section="categoryIcon" arguments="{name: category.name}" />
-                    <span>{category.name}</span>
-                </button>
-            </f:for>
-        </div>
-    </f:if>
-
-    <f:comment>Sub filter: capabilities used by at least one AI product (R, V, M, A, STT, NRT)</f:comment>
+    <f:comment>Filter: model type (capabilities field) as in the canvas KiModelle tab row. Only types used by at least one AI product are shown; the first one is active by default.</f:comment>
     <f:if condition="{capabilities}">
-        <div class="mt-4 flex flex-wrap items-center gap-2.5" role="group" aria-label="{f:translate(key: 'ailist.filterCapability', default: 'Nach Fähigkeit filtern')}">
-            <button type="button" class="{subpill}" aria-pressed="true" data-filter-capability="">{f:translate(key: 'ailist.all', default: 'Alle')}</button>
-            <f:for each="{capabilities}" as="cap">
-                <button type="button" class="{subpill}" aria-pressed="false" data-filter-capability="{cap}"><f:render section="capabilityName" arguments="{cap: cap}" /></button>
+        <div class="mb-1 mt-7 flex items-center gap-2.5 max-[700px]:-mr-4 max-[700px]:overflow-x-auto max-[700px]:pb-1 min-[701px]:flex-wrap" role="group" aria-label="{f:translate(key: 'ailist.filterType', default: 'Nach Modellart filtern')}">
+            <f:for each="{capabilities}" as="cap" iteration="it">
+                <button type="button" class="{pill}" aria-pressed="{f:if(condition: it.isFirst, then: 'true', else: 'false')}" data-filter-capability="{cap}">
+                    <f:render section="capabilityIcon" arguments="{cap: cap}" />
+                    <span><f:render section="capabilityName" arguments="{cap: cap}" /></span>
+                </button>
             </f:for>
         </div>
     </f:if>
@@ -94,7 +83,6 @@
                         <span class="flex min-w-0 items-center gap-2.5">
                             <f:render section="avatar" arguments="{product: product, size: 'size-8'}" />
                             <b class="truncate text-base font-extrabold"><f:render section="title" arguments="{product: product}" /></b>
-                            <f:render section="capabilities" arguments="{product: product}" />
                             <f:render section="badge" arguments="{badge: product.badge}" />
                         </span>
                         <span class="justify-self-end text-right max-[900px]:hidden">{product.context}</span>
@@ -140,7 +128,6 @@
                 </div>
             </f:for>
         </div>
-        <p class="mt-3 text-[13px] text-[#6a6f96]">R Reasoning · V Vision · M Multimodal · A Audio · STT Speech to Text · NRT Non Realtime</p>
     </div>
 
     <f:comment>Grid view: a card opens the model in the table view</f:comment>
@@ -308,14 +295,13 @@
 
 <f:section name="capabilityCodes"><f:spaceless><f:for each="{product.capabilitiesList}" as="cap">{cap} </f:for></f:spaceless></f:section>
 
-<f:section name="capabilities"><f:if condition="{product.capabilitiesList}"><sup class="-ml-1 flex-none text-[10px] font-extrabold tracking-[.04em]"><f:for each="{product.capabilitiesList}" as="cap" iteration="ci">{cap}<f:if condition="{ci.isLast}"><f:else> </f:else></f:if></f:for></sup></f:if></f:section>
-
-<f:section name="capabilityName"><f:spaceless><f:switch expression="{cap}"><f:case value="R">Reasoning</f:case><f:case value="V">Vision</f:case><f:case value="M">Multimodal</f:case><f:case value="A">Audio</f:case><f:case value="STT">Speech to Text</f:case><f:case value="NRT">Non Realtime</f:case><f:defaultCase>{cap}</f:defaultCase></f:switch></f:spaceless></f:section>
+<f:section name="capabilityName"><f:spaceless><f:switch expression="{cap}"><f:case value="llm">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.llm', default: 'LLM')}</f:case><f:case value="image">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.image', default: 'Image')}</f:case><f:case value="audio">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.audio', default: 'Audio')}</f:case><f:case value="embedding">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.embedding', default: 'Embedding')}</f:case><f:case value="reranking">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.reranking', default: 'Reranking')}</f:case><f:case value="decision">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.decision', default: 'Decision')}</f:case><f:case value="plattform">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.capabilities.plattform', default: 'Plattform')}</f:case><f:defaultCase>{cap}</f:defaultCase></f:switch></f:spaceless></f:section>
 
 <f:section name="badge"><f:switch expression="{badge}"><f:case value="new"><span class="inline-block flex-none rounded-md bg-[#E3E6F6] px-2 py-px text-xs font-bold text-[#0B1A82]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.new', default: 'Neu')}</span></f:case><f:case value="beta"><span class="inline-block flex-none rounded-md bg-[#FDEBCF] px-2 py-px text-xs font-bold text-[#7A4300]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.beta', default: 'Beta')}</span></f:case><f:case value="recommended"><span class="inline-block flex-none rounded-md bg-[#DDF0E1] px-2 py-px text-xs font-bold text-[#1F6B35]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.recommended', default: 'Empfohlen')}</span></f:case><f:case value="trial"><span class="inline-block flex-none rounded-md bg-[#FDEBCF] px-2 py-px text-xs font-bold text-[#7A4300]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.trial', default: 'Testphase')}</span></f:case><f:case value="deprecated"><span class="inline-block flex-none rounded-md bg-[#FADCDC] px-2 py-px text-xs font-bold text-[#A31F1F]">{f:translate(key: 'LLL:EXT:products/Resources/Private/Language/locallang_db.xlf:tx_products_domain_model_product.badge.deprecated', default: 'Auslaufend')}</span></f:case><f:defaultCase></f:defaultCase></f:switch></f:section>
 
 <f:section name="searchText"><f:spaceless>{product.name} {product.subname} {product.provider} {product.shortdescription} <f:for each="{product.categories}" as="c">{c.name} </f:for><f:for each="{product.capabilitiesList}" as="cap"><f:render section="capabilityName" arguments="{cap: cap}" /> </f:for></f:spaceless></f:section>
 
-<f:section name="categoryIcon"><f:switch expression="{name}"><f:case value="LLM"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h12"/></svg></f:case><f:case value="Image"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.2"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.2"/><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.2"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.2"/></svg></f:case><f:case value="Audio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></f:case><f:case value="Embedding"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4" r="1.8"/><circle cx="4.5" cy="9" r="1.8"/><circle cx="19.5" cy="9" r="1.8"/><circle cx="7" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/><path d="M12 5.8v3.7M6.2 9.6l3.4 1.4M17.8 9.6l-3.4 1.4M8.1 17.5l2.5-3.4M15.9 17.5l-2.5-3.4"/></svg></f:case><f:case value="Reranking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg></f:case><f:case value="Decision"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6M12 6v12h3"/></svg></f:case><f:case value="Plattform"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></svg></f:case><f:defaultCase></f:defaultCase></f:switch></f:section>
+<f:section name="capabilityIcon"><f:switch expression="{cap}"><f:case value="llm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h12"/></svg></f:case><f:case value="image"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.2"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.2"/><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.2"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.2"/></svg></f:case><f:case value="audio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></f:case><f:case value="embedding"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4" r="1.8"/><circle cx="4.5" cy="9" r="1.8"/><circle cx="19.5" cy="9" r="1.8"/><circle cx="7" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/><path d="M12 5.8v3.7M6.2 9.6l3.4 1.4M17.8 9.6l-3.4 1.4M8.1 17.5l2.5-3.4M15.9 17.5l-2.5-3.4"/></svg></f:case><f:case value="reranking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg></f:case><f:case value="decision"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6M12 6v12h3"/></svg></f:case><f:case value="plattform"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></svg></f:case><f:defaultCase></f:defaultCase></f:switch></f:section>
+
 
 </html>

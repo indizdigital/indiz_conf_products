@@ -134,7 +134,7 @@ class ProductController extends ActionController
             ['name' => \TYPO3\CMS\Extbase\Persistence\QueryInterface::ORDER_ASCENDING]
         );
 
-        // Only offer categories (main tabs) and capabilities (sub filters) used by at least one AI product
+        // Only offer categories and capabilities (model type filter) used by at least one AI product
         $categories = [];
         $used = [];
         foreach ($products as $product) {
@@ -147,7 +147,7 @@ class ProductController extends ActionController
         }
         // Fixed display order, same as the TCA items
         $capabilities = array_values(array_filter(
-            ['R', 'V', 'M', 'A', 'STT', 'NRT'],
+            ['llm', 'image', 'audio', 'embedding', 'reranking', 'decision', 'plattform'],
             fn(string $code) => isset($used[$code])
         ));
 
@@ -169,6 +169,50 @@ class ProductController extends ActionController
                 'error' => $formError,
                 'open' => $formSent || $formError,
             ],
+        ]);
+
+        return $this->htmlResponse();
+    }
+
+    /**
+     * Short teaser list of AI products (rendertype "ai"), e.g. the "Large Language Models" block.
+     * Optional plugin settings: settings.category (category uid) and settings.limit (max. entries).
+     */
+    public function aiListShortAction(): \Psr\Http\Message\ResponseInterface
+    {
+        $products = $this->productRepository->findBy(
+            ['rendertype' => 'ai'],
+            ['name' => \TYPO3\CMS\Extbase\Persistence\QueryInterface::ORDER_ASCENDING]
+        );
+
+        $categoryUid = (int)($this->settings['category'] ?? 0);
+        $limit = (int)($this->settings['limit'] ?? 0);
+
+        $list = [];
+        foreach ($products as $product) {
+            if ($categoryUid) {
+                $match = false;
+                foreach ($product->getCategories() as $category) {
+                    if ($category->getUid() === $categoryUid) {
+                        $match = true;
+                        break;
+                    }
+                }
+                if (!$match) {
+                    continue;
+                }
+            }
+            $list[] = $product;
+        }
+        $total = count($list);
+        if ($limit > 0) {
+            $list = array_slice($list, 0, $limit);
+        }
+
+        $this->view->assignMultiple([
+            'products' => $list,
+            'productscount' => $total,
+            'category' => $categoryUid ? $this->categoryRepository->findByUid($categoryUid) : null,
         ]);
 
         return $this->htmlResponse();

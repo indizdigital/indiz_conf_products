@@ -44,6 +44,14 @@ ExtensionUtility::configurePlugin(
 );
 
 ExtensionUtility::configurePlugin(
+  'Products',
+  'AiListShort',
+  [\Indiz\Products\Controller\ProductController::class => 'aiListShort'],
+  [\Indiz\Products\Controller\ProductController::class => 'aiListShort'],
+  'CType'
+);
+
+ExtensionUtility::configurePlugin(
   'Insights',
   'Import',
   [\Indiz\Products\Controller\InsightController::class => 'import'],

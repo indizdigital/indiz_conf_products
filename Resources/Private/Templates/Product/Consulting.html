@@ -1,0 +1,12 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true">
+
+<f:comment>
+    Plugin Consulting (Product->consulting): the "Erstgespräch vereinbaren" form alone, rendered right below
+    the ndz/consultation content block (lib.consultingForm). The block's button opens it.
+</f:comment>
+<div class="mx-auto box-border max-w-[1440px] font-[Inter,system-ui,sans-serif]">
+    <f:render partial="ConsultingForm" arguments="{aiForm: aiForm, spacing: 'mt-0', id: 'erstgespraech'}" />
+</div>
+</html>

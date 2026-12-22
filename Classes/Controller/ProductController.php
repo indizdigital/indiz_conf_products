@@ -4,6 +4,8 @@ namespace Indiz\Products\Controller;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use Indiz\Products\Services\Mailer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use Indiz\Products\Domain\Repository\ProductRepository;
 use Indiz\Products\Domain\Repository\ProductelementRepository;
 use Indiz\Products\Domain\Repository\CategoryRepository;
@@ -151,27 +153,74 @@ class ProductController extends ActionController
             fn(string $code) => isset($used[$code])
         ));
 
-        // Result of a submitted "Beratung und Test" form (see aiOrderAction)
-        $formSent = $this->request->hasArgument('sent');
-        $formError = $this->request->hasArgument('error');
-
         $this->view->assignMultiple([
             'products' => $products,
             'productscount' => $products->count(),
             'categories' => array_values($categories),
             'capabilities' => $capabilities,
-            'aiForm' => [
-                'anreden' => self::AI_FORM_ANREDEN,
-                'themen' => self::AI_FORM_THEMEN,
-                'formen' => self::AI_FORM_FORMEN,
-                'zeiten' => array_combine(self::AI_FORM_ZEITEN, array_map(fn($z) => $z . ' Uhr', self::AI_FORM_ZEITEN)),
-                'sent' => $formSent,
-                'error' => $formError,
-                'open' => $formSent || $formError,
-            ],
+            'aiForm' => $this->getAiFormData(),
         ]);
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * "Erstgespräch vereinbaren" form on its own (plugin Consulting), rendered by the
+     * ndz/consultation content block through lib.consultingForm. Submits to aiOrderAction.
+     */
+    public function consultingAction(): \Psr\Http\Message\ResponseInterface
+    {
+        $aiForm = $this->getAiFormData();
+        // Team member chosen in the content block (f:cObject data="{member: …}"): receives the request
+        $contentObject = $this->request->getAttribute('currentContentObject');
+        $member = (int)($contentObject?->data['member'] ?? 0);
+        if ($member > 0 && $this->getMemberEmail($member) !== '') {
+            $aiForm['member'] = $member;
+        }
+        $this->view->assign('aiForm', $aiForm);
+        return $this->htmlResponse();
+    }
+
+    /** Column of tx_ndz_teammember that holds the member's e-mail address */
+    private const MEMBER_EMAIL_FIELD = 'email';
+
+    /**
+     * E-mail of a visible team member (tx_ndz_teammember), '' if there is none or it is not valid.
+     * The uid comes from the form, so only addresses of existing, visible team members can be targeted.
+     */
+    private function getMemberEmail(int $uid): string
+    {
+        if ($uid <= 0) {
+            return '';
+        }
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_ndz_teammember');
+        $email = $queryBuilder
+            ->select(self::MEMBER_EMAIL_FIELD)
+            ->from('tx_ndz_teammember')
+            ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, Connection::PARAM_INT)))
+            ->executeQuery()
+            ->fetchOne();
+        $email = trim((string)$email);
+        return GeneralUtility::validEmail($email) ? $email : '';
+    }
+
+    /**
+     * Options and state of the consulting form (Partials/ConsultingForm.html).
+     * "sent" / "error" are set by the redirect at the end of aiOrderAction.
+     */
+    private function getAiFormData(): array
+    {
+        $formSent = $this->request->hasArgument('sent');
+        $formError = $this->request->hasArgument('error');
+        return [
+            'anreden' => self::AI_FORM_ANREDEN,
+            'themen' => self::AI_FORM_THEMEN,
+            'formen' => self::AI_FORM_FORMEN,
+            'zeiten' => array_combine(self::AI_FORM_ZEITEN, array_map(fn($z) => $z . ' Uhr', self::AI_FORM_ZEITEN)),
+            'sent' => $formSent,
+            'error' => $formError,
+            'open' => $formSent || $formError,
+        ];
     }
 
     /**
@@ -187,7 +236,7 @@ class ProductController extends ActionController
 
         $categoryUid = (int)($this->settings['category'] ?? 0);
         $limit = (int)($this->settings['limit'] ?? 0);
-
+        
         $list = [];
         foreach ($products as $product) {
             if ($categoryUid) {
@@ -204,6 +253,7 @@ class ProductController extends ActionController
             }
             $list[] = $product;
         }
+        
         $total = count($list);
         if ($limit > 0) {
             $list = array_slice($list, 0, $limit);
@@ -224,15 +274,21 @@ class ProductController extends ActionController
     private const AI_FORM_ZEITEN = ['08.00', '08.30', '09.00', '09.30', '10.00', '10.30', '11.00', '11.30', '13.30', '14.00', '14.30', '15.00', '15.30', '16.00', '16.30'];
 
     /**
-     * "Beratung und Test" form on the AI list: sends the request by mail (template Email/AiOrder)
-     * and redirects back to the list, which then shows the thank-you message.
+     * "Erstgespräch vereinbaren" form (AI list or ndz/consultation content block): sends the request
+     * by mail (template Email/AiOrder) and redirects back to the page it came from, which then shows
+     * the thank-you message.
      */
     public function aiOrderAction(): \Psr\Http\Message\ResponseInterface
     {
         $args = $this->request->getArguments();
         $text = fn(string $key): string => trim(strip_tags((string)($args[$key] ?? '')));
-        $back = function (string $state): \Psr\Http\Message\ResponseInterface {
-            $uri = $this->uriBuilder->reset()->setSection('kontaktformular')->uriFor('aiList', [$state => 1]);
+        // Back to the action that rendered the form: AiList plugin -> aiList, Consulting plugin -> consulting
+        // and to its form (id of the section in Partials/ConsultingForm.html)
+        $isConsulting = $this->request->getPluginName() === 'Consulting';
+        $backAction = $isConsulting ? 'consulting' : 'aiList';
+        $backSection = $isConsulting ? 'erstgespraech' : 'kontaktformular';
+        $back = function (string $state) use ($backAction, $backSection): \Psr\Http\Message\ResponseInterface {
+            $uri = $this->uriBuilder->reset()->setSection($backSection)->uriFor($backAction, [$state => 1]);
             return $this->redirectToUri($uri);
         };
 
@@ -275,10 +331,12 @@ class ProductController extends ActionController
             return $back('error');
         }
 
-        $receiver = "info@stepping-stone.ch";
+        // The team member chosen in the ndz/consultation content block, else the general address
+        $receiver = $this->getMemberEmail((int)($args['member'] ?? 0)) ?: "info@stepping-stone.ch";
         if ($_SERVER["HTTP_HOST"] == "wwwtest.stepping-stone.ch" && $data['email'] == "tech@indiz.digital") {
             $receiver = "kontakt@indiz.digital";
         }
+        
         $subject = 'Anfrage Beratung und Test' . ($data['modell'] !== '' ? ': ' . $data['modell'] : '');
 
         // The customer gets a copy (cc), like in orderAction

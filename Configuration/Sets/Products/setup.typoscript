@@ -16,10 +16,17 @@ plugin.tx_products_index {
 plugin.tx_products_ailist < plugin.tx_products_index
 plugin.tx_products_ailist.settings.detailPid = 3
 plugin.tx_products_ailist.settings.consultingPid = 3
+plugin.tx_products_consulting < plugin.tx_products_index
+
+# Consulting form, rendered by the ndz/consultation content block
+lib.consultingForm = EXTBASEPLUGIN
+lib.consultingForm {
+    extensionName = Products
+    pluginName = Consulting
+}
 plugin.tx_products_ailistshort < plugin.tx_products_index
 plugin.tx_products_ailistshort.settings.listPid = 101
 plugin.tx_products_ailistshort.settings.limit = 8
-plugin.tx_products_ailistshort.settings.category = 101
 plugin.tx_products_ailistshort.settings.detailPid = 3
 
 plugin.tx_insights_import < plugin.tx_products_index

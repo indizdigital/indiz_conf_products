@@ -38,8 +38,17 @@ ExtensionUtility::configurePlugin(
 ExtensionUtility::configurePlugin(
   'Products',
   'AiList',
-  [\Indiz\Products\Controller\ProductController::class => 'aiList'],
-  [\Indiz\Products\Controller\ProductController::class => 'aiList'],
+  [\Indiz\Products\Controller\ProductController::class => 'aiList,aiOrder'],
+  [\Indiz\Products\Controller\ProductController::class => 'aiList,aiOrder'],
+  'CType'
+);
+
+// "Erstgespräch vereinbaren" form for the ndz/consultation content block (rendered via lib.consultingForm)
+ExtensionUtility::configurePlugin(
+  'Products',
+  'Consulting',
+  [\Indiz\Products\Controller\ProductController::class => 'consulting,aiOrder'],
+  [\Indiz\Products\Controller\ProductController::class => 'aiOrder'],
   'CType'
 );
 

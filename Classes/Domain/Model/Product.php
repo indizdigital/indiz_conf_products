@@ -368,9 +368,9 @@ class Product extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
             return $this->categories;
         }
 
-    public function setCategories($category):  void
+    public function setCategories(ObjectStorage $categories):  void
     {
-        $this->category = $category;
+        $this->categories = $categories;
     } 
 
     public function getTags(): ObjectStorage
